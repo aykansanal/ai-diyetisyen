@@ -1,0 +1,24 @@
+# "Taze & Doğal" tema: krem zemin, orman yeşili, adaçayı, bal ve kiremit tonları
+[theme]
+base = "light"
+primaryColor = "#2F5D46"
+backgroundColor = "#F7F3EA"
+secondaryBackgroundColor = "#F1EBDD"
+textColor = "#1F2A22"
+borderColor = "#E5DCC8"
+showWidgetBorder = true
+font = "Outfit:https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+headingFont = "Fraunces:https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"
+baseRadius = "0.9rem"
+buttonRadius = "full"
+greenColor = "#2F5D46"
+orangeColor = "#C8693F"
+yellowColor = "#B7841F"
+chartCategoricalColors = ["#2F5D46", "#D9774B", "#E3A72F", "#7E9A3B", "#8DB580"]
+
+[theme.sidebar]
+backgroundColor = "#FFFCF5"
+secondaryBackgroundColor = "#F7F3EA"
+
+[browser]
+gatherUsageStats = false

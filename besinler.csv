@@ -1,0 +1,108 @@
+ad,grup,ogunler,kalori,protein,karb,yag,min_g,max_g,etiketler
+Beyaz peynir (tam yağlı),peynir,K|S,264,17,1.5,21,30,60,sut
+Light beyaz peynir,peynir,K|S,180,18,2,11,30,80,sut
+Lor peyniri,peynir,K|S,98,12,3,4,50,150,sut
+Kaşar peyniri,peynir,K,360,26,1.5,28,20,50,sut
+Tulum peyniri,peynir,K,340,24,1,27,20,50,sut
+Hindi füme,sarkuteri,K,104,18,2,2.5,30,80,et
+Haşlanmış yumurta,yumurta,K|S,155,13,1.1,11,50,150,yumurta
+Menemen,yumurta,K,105,5.5,4.5,7.5,150,300,yumurta
+Sahanda yumurta,yumurta,K,196,13.6,0.8,15,50,150,yumurta
+Sebzeli omlet,yumurta,K,154,10.5,2.5,11.5,100,250,yumurta|sut
+Sucuklu yumurta,yumurta,K,270,15,2,22,100,200,yumurta|et
+Fırın mücver,sebze_yemek,K|O|A,150,6,12,9,100,250,yumurta|gluten|sut
+Siyah zeytin,zeytin,K,250,1.6,5,25,15,40,
+Yeşil zeytin,zeytin,K,145,1,3.8,15,15,40,
+Domates,,K|O|A|S,18,0.9,3.9,0.2,50,200,
+Salatalık,,K|O|A|S,15,0.7,3.6,0.1,50,200,
+Yeşil biber,,K,20,0.9,4.6,0.2,20,100,
+Avokado,kahvalti_ek,K,160,2,8.5,14.7,30,100,
+Bal,kahvalti_ek,K,304,0.3,82,0,10,30,bal
+Üzüm pekmezi,kahvalti_ek,K,290,1,72,0.1,10,30,
+Tahin,kahvalti_ek,K,595,17,21,54,10,30,susam
+Fıstık ezmesi,kahvalti_ek,K|S,588,25,20,50,10,30,kuruyemis
+Tam buğday ekmeği,tahil,K|O|A,247,13,41,3.4,25,100,gluten
+Beyaz ekmek,tahil,K|O|A,265,9,49,3.2,25,100,gluten
+Çavdar ekmeği,tahil,K|O|A,259,8.5,48,3.3,25,100,gluten
+Simit,tahil,K|S,320,10,57,6,50,120,gluten|susam
+Yulaf ezmesi,tahil,K|S,389,16.9,66,6.9,30,80,gluten
+Su böreği,tahil,K,260,9,25,14,80,150,gluten|sut|yumurta
+Peynirli gözleme,tahil,K|O,230,9,30,8.5,150,250,gluten|sut
+Pirinç patlağı,tahil,K|S,387,8,81,2.8,10,30,
+Kepekli kraker,tahil,S,410,10,70,10,20,40,gluten
+Süt (yarım yağlı),sut,K|S,46,3.3,4.7,1.5,100,300,sut
+Yoğurt (tam yağlı),sut,K|O|A|S,61,3.5,4.7,3.3,100,250,sut
+Süzme yoğurt,sut,K|O|A|S,97,9,4,5,100,200,sut
+Ayran,sut,O|A|S,37,1.7,2.6,2,150,300,sut
+Kefir,sut,K|S,52,3.3,4.5,2,150,300,sut
+Soya sütü,sut,K|S,33,3.3,1.8,1.8,150,300,
+Cacık,sut,O|A,45,2.5,3.5,2.3,100,250,sut
+Ceviz,kuruyemis,K|S,654,15,14,65,10,30,kuruyemis
+Badem,kuruyemis,K|S,579,21,22,50,15,30,kuruyemis
+Fındık,kuruyemis,K|S,628,15,17,61,15,30,kuruyemis
+Yer fıstığı,kuruyemis,S,567,26,16,49,15,30,kuruyemis
+Kabak çekirdeği,kuruyemis,S,559,30,11,49,15,30,
+Sarı leblebi,kuruyemis,S,365,21,56,5.5,20,50,
+Muz,meyve,K|S,89,1.1,23,0.3,80,150,
+Elma,meyve,K|S,52,0.3,14,0.2,100,200,
+Armut,meyve,S,57,0.4,15,0.1,100,200,
+Portakal,meyve,S,47,0.9,12,0.1,100,200,
+Mandalina,meyve,S,53,0.8,13,0.3,100,200,
+Çilek,meyve,K|S,32,0.7,7.7,0.3,100,200,
+Üzüm,meyve,S,69,0.7,18,0.2,100,200,
+Nar,meyve,S,83,1.7,19,1.2,100,200,
+Kuru kayısı,meyve,K|S,241,3.4,63,0.5,20,50,
+Hurma,meyve,S,282,2.5,75,0.4,20,50,
+Kuru üzüm,meyve,S,299,3.1,79,0.5,20,40,
+Sütlaç,tatli,S,120,3.5,20,3,100,200,sut
+Izgara tavuk göğsü,et,O|A,165,31,0,3.6,100,250,et
+Fırın tavuk but (derisiz),et,O|A,175,24,0,8,100,250,et
+Tavuk sote,et,O|A,140,18,5,5.5,150,300,et
+Hindi göğüs ızgara,et,O|A,135,30,0,1.5,100,250,et
+Izgara köfte,et,O|A,240,18,6,16,100,200,et|gluten
+Dana kuşbaşı sote,et,O|A,215,26,0,12,100,200,et
+Izgara somon,et,O|A,208,20,0,13,100,200,balik
+Izgara levrek,et,O|A,124,24,0,2.6,120,250,balik
+Ton balığı (suda),et,O|A|S,116,26,0,1,60,150,balik
+Hamsi tava,et,O|A,230,18,9,14,100,200,balik|gluten
+Tavuk dürüm,et,O,220,14,22,8,150,300,et|gluten
+Tofu,et,K|O|A,144,17,3,9,100,250,
+Etli kuru fasulye,baklagil,O|A,130,7.5,13,5.5,200,350,et
+Kuru fasulye (etsiz),baklagil,O|A,115,6.5,15,3.5,200,350,
+Zeytinyağlı barbunya,baklagil,O|A,110,5.5,14,3.5,200,300,
+Nohut yemeği,baklagil,O|A,135,7,18,4,200,350,
+Haşlanmış nohut,baklagil,O|A|S,164,8.9,27,2.6,80,200,
+Yeşil mercimek yemeği,baklagil,O|A,110,7,15,2.5,200,350,
+Mercimek köftesi,baklagil,O|A|S,170,6,28,4,100,250,gluten
+Karnıyarık,sebze_yemek,O|A,140,6,8,9.5,200,300,et
+İmam bayıldı,sebze_yemek,O|A,120,1.6,9,9,200,300,
+Zeytinyağlı taze fasulye,sebze_yemek,O|A,75,1.8,7,4.5,200,300,
+Ispanak yemeği,sebze_yemek,O|A,70,3,5,4.5,200,300,
+Kabak yemeği,sebze_yemek,O|A,60,1.5,6,3.5,200,300,
+Fırın sebze,sebze_yemek,O|A,75,1.8,8,4,150,300,
+Etli türlü,sebze_yemek,O|A,95,5,7,5,200,350,et
+Zeytinyağlı enginar,sebze_yemek,O|A,85,2.5,9,4.5,150,250,
+Zeytinyağlı yaprak sarma,sebze_yemek,O|A|S,180,3,25,7.5,100,200,
+Haşlanmış brokoli,,O|A,35,2.4,7,0.4,100,200,
+Yoğurtlu mantı,tahil,O|A,165,8,22,5,200,350,gluten|et|sut|yumurta
+Lahmacun,tahil,O,230,11,30,7,100,200,gluten|et
+Pirinç pilavı,tahil,O|A,160,2.8,30,3.5,100,250,
+Bulgur pilavı,tahil,O|A,140,3.8,25,3,100,250,gluten
+Makarna (haşlanmış),tahil,O|A,158,5.8,31,0.9,100,250,gluten
+Tam buğday makarna,tahil,O|A,150,6,30,1.5,100,250,gluten
+Haşlanmış patates,tahil,O|A,87,1.9,20,0.1,100,250,
+Kinoa,tahil,O|A,120,4.4,21,1.9,100,250,
+Haşlanmış mısır,tahil,O|A|S,96,3.4,21,1.5,80,150,
+Mercimek çorbası,corba,O|A,60,3.5,9,1.2,200,350,
+Ezogelin çorbası,corba,O|A,65,3,10,1.5,200,350,gluten
+Yayla çorbası,corba,O|A,55,2.5,7,2,200,350,sut
+Tavuk suyu çorbası,corba,O|A,45,3.5,5,1.2,200,350,et|gluten
+Domates çorbası,corba,O|A,50,1.5,7,2,200,350,sut|gluten
+Tarhana çorbası,corba,O|A,60,2.5,9,1.6,200,350,gluten|sut
+Çoban salatası,salata,O|A,45,1,5,2.5,100,250,
+Mevsim salatası,salata,O|A,40,1.2,4.5,2,100,250,
+Gavurdağı salatası,salata,O|A,135,2.5,7,11,100,200,kuruyemis
+Kısır,salata,O|A|S,160,3.5,24,6,100,200,gluten
+Piyaz,salata,O|A,130,6,15,5,100,250,
+Humus,meze,K|O|A|S,177,8,14,10,50,120,susam
+Haydari,meze,O|A|S,140,6,4,11,50,120,sut
