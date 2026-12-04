@@ -21,6 +21,8 @@ from calculator import Makrolar
 import optimizer
 
 MODEL = "gemini-2.5-flash"
+# Model adı ileride kaldırılırsa (404 / NOT_FOUND) sıradaki adla denenir.
+YEDEK_MODELLER = ["gemini-flash-latest"]
 
 SISTEM_TALIMATI = (
     "Sen Türkçe konuşan, kanıta dayalı çalışan bir diyetisyen asistanısın. "
@@ -69,9 +71,35 @@ def _istemci(api_key: str):
     return genai.Client(api_key=api_key)
 
 
+def _icerik_uret(api_key: str, contents, config, model: str = MODEL):
+    """Gemini'ye tek bir istek gönderir.
+
+    İstemci 'with' bloğunda tutulur. Önemli: genai.Client nesnesi bir değişkende
+    tutulmazsa Python onu hemen siler, silinirken de bağlantıyı kapatır; istek
+    "client has been closed" hatasıyla hiç gönderilmeden düşer.
+    """
+    son_hata = None
+    with _istemci(api_key) as istemci:
+        for ad in [model] + [m for m in YEDEK_MODELLER if m != model]:
+            try:
+                return istemci.models.generate_content(model=ad, contents=contents, config=config)
+            except Exception as e:
+                if "NOT_FOUND" in str(e) or "404" in str(e):
+                    son_hata = e          # model adı kaldırılmış: sıradaki modeli dene
+                    continue
+                raise                     # anahtar, kota vb. hatalar doğrudan bildirilir
+    raise son_hata
+
+
 def _hata_metni(hata: Exception) -> str:
-    """Hata mesajını kısa ve anahtarı içermeyecek şekilde gösterir."""
+    """Hata mesajını kısa, anlaşılır ve anahtarı içermeyecek şekilde gösterir."""
     metin = f"{type(hata).__name__}: {hata}"
+    if "API_KEY_INVALID" in metin or "API key not valid" in metin:
+        return "API anahtarı geçersiz; Google AI Studio'dan kopyaladığın anahtarı kontrol et"
+    if "429" in metin or "RESOURCE_EXHAUSTED" in metin:
+        return "Gemini kotası doldu; bir dakika sonra tekrar dene"
+    if "PERMISSION_DENIED" in metin or "403" in metin:
+        return "Bu anahtarın Gemini API izni yok (403)"
     return metin[:300]
 
 
@@ -114,8 +142,8 @@ def gemini_menu(api_key: str, prompt: str, model: str = MODEL) -> dict:
     """Gemini'den JSON menü ister ve sözlük olarak döndürür (hata olursa istisna fırlatır)."""
     from google.genai import types
 
-    yanit = _istemci(api_key).models.generate_content(
-        model=model,
+    yanit = _icerik_uret(
+        api_key,
         contents=prompt,
         config=types.GenerateContentConfig(
             system_instruction=SISTEM_TALIMATI,
@@ -123,6 +151,7 @@ def gemini_menu(api_key: str, prompt: str, model: str = MODEL) -> dict:
             response_schema=GunlukMenu,
             temperature=0.7,
         ),
+        model=model,
     )
     return menu_json_coz(yanit)
 
@@ -253,7 +282,8 @@ def gemini_sohbet(api_key: str, gecmis: list[dict], baglam: str, model: str = MO
                       parts=[types.Part(text=m["icerik"])])
         for m in gecmis
     ]
-    yanit = _istemci(api_key).models.generate_content(
+    yanit = _icerik_uret(
+        api_key,
         model=model,
         contents=icerikler,
         config=types.GenerateContentConfig(
@@ -264,7 +294,8 @@ def gemini_sohbet(api_key: str, gecmis: list[dict], baglam: str, model: str = MO
     return (yanit.text or "").strip() or "Şu an cevap üretemedim, soruyu biraz farklı sorar mısın?"
 
 
-def cevrimdisi_cevap(soru: str, kalan: Makrolar, kisitlamalar: list[str], sevilmeyenler: list[str]) -> str:
+def cevrimdisi_cevap(soru: str, kalan: Makrolar, kisitlamalar: list[str], sevilmeyenler: list[str],
+                     anahtar_var: bool = False) -> str:
     """API olmadan kurallı cevap: kalan bakiyeyi söyler ve kalan makrolara en yakın
     akşam kombinasyonunu optimizasyonla hesaplayıp önerir."""
     k = kalan.yuvarla()
@@ -291,7 +322,8 @@ def cevrimdisi_cevap(soru: str, kalan: Makrolar, kisitlamalar: list[str], sevilm
         if "spor" in soru_k or "antrenman" in soru_k:
             parcalar.append("Antrenmandan 1-2 saat önce karbonhidrat + biraz protein, sonrasında "
                             "20-40 g protein içeren bir öğün iyi bir başlangıçtır.")
-    parcalar.append("_(Gemini API anahtarı girilmediği için bu cevap çevrimdışı kurallarla üretildi.)_")
+    neden = "Gemini'ye ulaşılamadığı" if anahtar_var else "Gemini API anahtarı girilmediği"
+    parcalar.append(f"_({neden} için bu cevap çevrimdışı kurallarla üretildi.)_")
     return "\n\n".join(parcalar)
 
 
@@ -304,6 +336,6 @@ def sohbet_cevapla(api_key: str | None, gecmis: list[dict], baglam: str, kalan: 
         try:
             return gemini_sohbet(anahtar, gecmis, baglam), None
         except Exception as e:
-            return (cevrimdisi_cevap(son_soru, kalan, kisitlamalar, sevilmeyenler),
+            return (cevrimdisi_cevap(son_soru, kalan, kisitlamalar, sevilmeyenler, anahtar_var=True),
                     f"Gemini isteği başarısız ({_hata_metni(e)})")
     return cevrimdisi_cevap(son_soru, kalan, kisitlamalar, sevilmeyenler), None
