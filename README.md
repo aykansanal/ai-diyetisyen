@@ -1,9 +1,30 @@
 # AI Diyetisyen: Kişiselleştirilmiş Beslenme ve Makro Planlayıcı
 
+![Python](https://img.shields.io/badge/Python-3.11%2B-2F5D46?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.46%2B-D9774B?logo=streamlit&logoColor=white)
+![SciPy](https://img.shields.io/badge/SciPy-MILP-7E9A3B?logo=scipy&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-E3A72F?logo=googlegemini&logoColor=white)
+
 Kullanıcının profilinden günlük kalori ve makro hedeflerini bilimsel formüllerle hesaplayan, Türk mutfağı besinlerinden bu hedeflere en yakın menüyü doğrusal programlama ile bulan ve Gemini API ile kişisel menü ve beslenme sohbeti sunan Streamlit uygulaması.
 Görsel Programlama dersi proje ödevi.
 
 **Geliştiren:** Aykan Sanal · Balıkesir Üniversitesi Balıkesir Meslek Yüksekokulu, Bilgisayar Programcılığı
+
+![Ana ekran](docs/ekran/1-ana-ekran.png)
+
+> **English summary.** A Streamlit nutrition planner for Turkish cuisine. It computes BMR (Mifflin-St Jeor), TDEE and macro targets, then solves a **mixed-integer linear program (SciPy `milp`)** over a 107-item food database to build each meal as close to its targets as possible (typically within 1–5%). **Gemini 2.5 Flash** returns the daily menu as schema-validated JSON and powers a chat assistant that knows the user's remaining macros. If no API key is set or the request fails, the app falls back to the optimizer's menu and a rule-based assistant, so it never breaks.
+
+## Öne çıkanlar
+
+- **Hesaplama yapay zekâya bırakılmıyor:** kalori ve makrolar Python'da formülle hesaplanıyor, yapay zekâya kesin kısıt olarak veriliyor.
+- **Matematiksel optimizasyon:** her öğün, hedeften yüzde sapmayı en aza indiren karışık tamsayılı doğrusal programla seçiliyor; porsiyon sınırları, çeşitlilik, alerji ve sevilmeyen yiyecek kısıtlarıyla.
+- **Yapılandırılmış çıktı:** Gemini menüyü Pydantic şemasına uyan JSON olarak döndürüyor, arayüz bunu doğrudan kartlara bölüyor.
+- **Çökmeyen tasarım:** anahtar yoksa ya da API hata verirse menü optimizasyondan, sohbet kurallı cevaplardan geliyor.
+- **Canlı takip:** yenen öğün işaretlenince halka göstergeler ve sohbetin bildiği kalan bakiye güncelleniyor.
+
+| Grafikler ve günlük menü | Kalan makroları bilen asistan |
+|---|---|
+| ![Grafikler ve menü](docs/ekran/2-grafikler-ve-menu.png) | ![Sohbet asistanı](docs/ekran/3-sohbet-asistani.png) |
 
 | Katman | Araç |
 |---|---|
@@ -61,6 +82,7 @@ Hesaplama motoru ve optimizasyon komut satırından da denenebilir:
 | `ai_coach.py` | Gemini ile JSON menü üretimi, sohbet asistanı, güvenli yedek mekanizması |
 | `besinler.csv` | 107 Türk mutfağı besini, 100 g başına kalori ve makro değerleri |
 | `.streamlit/config.toml` | Tema: renkler, yazı tipleri, köşe yarıçapları |
+| `docs/ekran/` | README ekran görüntüleri |
 
 ## Ekran yerleşimi
 

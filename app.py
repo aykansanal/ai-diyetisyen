@@ -186,9 +186,9 @@ div[data-testid="stMetricValue"] {{ font-family:{BASLIK}; }}
 div[data-testid="stChatMessage"] {{ border-radius:20px; padding:.75rem 1rem; background:#F7F3EA;
     border:1px solid #EEE6D4; }}
 div[data-testid="stChatMessage"]:has([aria-label="Chat message from user"]) {{ background:#E6EFDD;
-    border-color:#D3E3C6; margin-left:12%; }}
+    border-color:#D3E3C6; width:auto; max-width:86%; margin-left:auto; }}
 div[data-testid="stChatMessage"]:has([aria-label="Chat message from assistant"]) {{ background:#FFFCF5;
-    margin-right:6%; box-shadow: 0 8px 20px -16px rgba(47,93,70,.4); }}
+    width:auto; max-width:94%; box-shadow: 0 8px 20px -16px rgba(47,93,70,.4); }}
 div[data-testid="stChatInput"] > div {{ border-radius:999px !important; box-shadow:{GOLGE};
     border:1px solid #E3D9C3 !important; background:{RENK['kart']}; }}
 div[data-testid="stChatInput"] button {{ border-radius:999px !important; background:{RENK['orman']} !important;

@@ -20,5 +20,8 @@ chartCategoricalColors = ["#2F5D46", "#D9774B", "#E3A72F", "#7E9A3B", "#8DB580"]
 backgroundColor = "#FFFCF5"
 secondaryBackgroundColor = "#F7F3EA"
 
+[client]
+toolbarMode = "minimal"
+
 [browser]
 gatherUsageStats = false
