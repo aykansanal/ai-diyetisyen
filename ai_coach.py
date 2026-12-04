@@ -12,17 +12,23 @@ uygulama çökmez. Menü yerine optimizer.py'nin matematiksel menüsü, o da olm
 bir demo menü döner; sohbet de kurallı (çevrimdışı) bir cevapla devam eder.
 """
 
+import hashlib
 import json
 import os
+import re
 
 from pydantic import BaseModel, Field
 
 from calculator import Makrolar
 import optimizer
 
-MODEL = "gemini-2.5-flash"
-# Model adı ileride kaldırılırsa (404 / NOT_FOUND) sıradaki adla denenir.
-YEDEK_MODELLER = ["gemini-flash-latest"]
+MODEL = "gemini-3.8-flash"
+# Model adı ileride kaldırılırsa (404 / NOT_FOUND) sıradaki adlar denenir; hiçbiri
+# çalışmazsa anahtarın erişebildiği modeller listelenip en yeni Flash modeli seçilir.
+YEDEK_MODELLER = ["gemini-3.6-flash", "gemini-flash-latest", "gemini-2.5-flash"]
+
+# Anahtar başına bulunan çalışan model (her istekte yeniden denememek için).
+_CALISAN_MODEL: dict[str, str] = {}
 
 SISTEM_TALIMATI = (
     "Sen Türkçe konuşan, kanıta dayalı çalışan bir diyetisyen asistanısın. "
@@ -78,17 +84,71 @@ def _icerik_uret(api_key: str, contents, config, model: str = MODEL):
     tutulmazsa Python onu hemen siler, silinirken de bağlantıyı kapatır; istek
     "client has been closed" hatasıyla hiç gönderilmeden düşer.
     """
+    anahtar_izi = hashlib.sha256(api_key.encode()).hexdigest()
     son_hata = None
+    denenen: set[str] = set()
     with _istemci(api_key) as istemci:
-        for ad in [model] + [m for m in YEDEK_MODELLER if m != model]:
-            try:
-                return istemci.models.generate_content(model=ad, contents=contents, config=config)
-            except Exception as e:
-                if "NOT_FOUND" in str(e) or "404" in str(e):
-                    son_hata = e          # model adı kaldırılmış: sıradaki modeli dene
+        sira = [_CALISAN_MODEL.get(anahtar_izi), model] + YEDEK_MODELLER
+        listelendi = False
+        while True:
+            for ad in sira:
+                if not ad or ad in denenen:
                     continue
-                raise                     # anahtar, kota vb. hatalar doğrudan bildirilir
+                denenen.add(ad)
+                try:
+                    yanit = istemci.models.generate_content(model=ad, contents=contents, config=config)
+                    _CALISAN_MODEL[anahtar_izi] = ad
+                    return yanit
+                except Exception as e:
+                    if _model_yok_mu(e):
+                        son_hata = e      # model kaldırılmış ya da bu anahtara kapalı: sıradakini dene
+                        continue
+                    raise                 # anahtar, kota vb. hatalar doğrudan bildirilir
+            if listelendi:
+                break
+            # Sabit adların hiçbiri çalışmadı: anahtarın erişebildiği modellerden seç.
+            listelendi = True
+            sira = _flash_modelleri(istemci)
     raise son_hata
+
+
+def _model_yok_mu(hata: Exception) -> bool:
+    metin = str(hata)
+    return "NOT_FOUND" in metin or "404" in metin or "is not found" in metin
+
+
+def _flash_modelleri(istemci) -> list[str]:
+    """Anahtarın metin üretebildiği Flash modellerini en yeniden eskiye sıralar.
+
+    Kararlı sürümler önizleme (preview/exp) sürümlerinden önce gelir; görsel, ses,
+    canlı ve 'lite' gibi özel modeller elenir.
+    """
+    try:
+        modeller = list(istemci.models.list())
+    except Exception:
+        return []
+    adaylar = []
+    for m in modeller:
+        ad = (m.name or "").removeprefix("models/")
+        eylemler = m.supported_actions or []
+        if "flash" not in ad or "generateContent" not in eylemler:
+            continue
+        if any(k in ad for k in ("lite", "image", "tts", "live", "audio", "embedding", "8b")):
+            continue
+        surum = re.search(r"gemini-(\d+(?:\.\d+)?)", ad)
+        if not surum:
+            continue
+        kararli = not any(k in ad for k in ("preview", "exp"))
+        adaylar.append((kararli, float(surum.group(1)), ad))
+    adaylar.sort(reverse=True)
+    return [ad for _, _, ad in adaylar]
+
+
+def kullanilan_model(api_key: str | None) -> str:
+    """Bu anahtarla en son yanıt veren model (henüz istek yoksa varsayılan model)."""
+    if not api_key:
+        return MODEL
+    return _CALISAN_MODEL.get(hashlib.sha256(api_key.encode()).hexdigest(), MODEL)
 
 
 def _hata_metni(hata: Exception) -> str:
@@ -148,8 +208,9 @@ def gemini_menu(api_key: str, prompt: str, model: str = MODEL) -> dict:
         config=types.GenerateContentConfig(
             system_instruction=SISTEM_TALIMATI,
             response_mime_type="application/json",
-            response_schema=GunlukMenu,
-            temperature=0.7,
+            response_json_schema=GunlukMenu.model_json_schema(),
+            # Sıcaklık (temperature) verilmez: Gemini 3 modellerinde varsayılan 1.0 önerilir,
+            # düşük değerler tekrara düşmeye yol açabiliyor.
         ),
         model=model,
     )
@@ -157,9 +218,12 @@ def gemini_menu(api_key: str, prompt: str, model: str = MODEL) -> dict:
 
 
 def menu_json_coz(yanit) -> dict:
-    """SDK'nın ayrıştırdığı nesneyi (parsed) kullanır; yoksa ham metni şemayla doğrular."""
-    if getattr(yanit, "parsed", None) is not None:
-        menu = yanit.parsed
+    """SDK'nın ayrıştırdığı veriyi (parsed) ya da ham metni Pydantic şemasıyla doğrular."""
+    ayrisan = getattr(yanit, "parsed", None)
+    if isinstance(ayrisan, GunlukMenu):
+        menu = ayrisan
+    elif isinstance(ayrisan, dict):
+        menu = GunlukMenu.model_validate(ayrisan)
     else:
         menu = GunlukMenu.model_validate(json.loads(yanit.text))
     if not menu.ogunler:
@@ -288,7 +352,6 @@ def gemini_sohbet(api_key: str, gecmis: list[dict], baglam: str, model: str = MO
         contents=icerikler,
         config=types.GenerateContentConfig(
             system_instruction=SISTEM_TALIMATI + "\n\n" + baglam,
-            temperature=0.6,
         ),
     )
     return (yanit.text or "").strip() or "Şu an cevap üretemedim, soruyu biraz farklı sorar mısın?"

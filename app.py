@@ -308,7 +308,8 @@ with st.sidebar:
                                  "GEMINI_API_KEY ortam değişkenine bakılır; o da yoksa uygulama "
                                  "çevrimdışı (optimizasyon) modunda çalışır.")
     ai_aktif = ai_coach.api_anahtari_bul(api_key) is not None
-    st.caption("🟢 Gemini bağlantısı hazır" if ai_aktif else "⚪ Anahtar yok: çevrimdışı mod")
+    st.caption(f"🟢 Gemini hazır · {ai_coach.kullanilan_model(ai_coach.api_anahtari_bul(api_key))}"
+               if ai_aktif else "⚪ Anahtar yok: çevrimdışı mod")
 
 profil = Profil(int(yas), cinsiyet, float(boy), float(kilo), aktivite, hedef)
 rapor = tam_rapor(profil)

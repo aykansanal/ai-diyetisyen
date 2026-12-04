@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-2F5D46?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.46%2B-D9774B?logo=streamlit&logoColor=white)
 ![SciPy](https://img.shields.io/badge/SciPy-MILP-7E9A3B?logo=scipy&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-E3A72F?logo=googlegemini&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-3.8%20Flash-E3A72F?logo=googlegemini&logoColor=white)
 
 Kullanıcının profilinden günlük kalori ve makro hedeflerini bilimsel formüllerle hesaplayan, Türk mutfağı besinlerinden bu hedeflere en yakın menüyü doğrusal programlama ile bulan ve Gemini API ile kişisel menü ve beslenme sohbeti sunan Streamlit uygulaması.
 Görsel Programlama dersi proje ödevi.
@@ -12,7 +12,7 @@ Görsel Programlama dersi proje ödevi.
 
 ![Ana ekran](docs/ekran/1-ana-ekran.png)
 
-> **English summary.** A Streamlit nutrition planner for Turkish cuisine. It computes BMR (Mifflin-St Jeor), TDEE and macro targets, then solves a **mixed-integer linear program (SciPy `milp`)** over a 107-item food database to build each meal as close to its targets as possible (typically within 1–5%). **Gemini 2.5 Flash** returns the daily menu as schema-validated JSON and powers a chat assistant that knows the user's remaining macros. If no API key is set or the request fails, the app falls back to the optimizer's menu and a rule-based assistant, so it never breaks.
+> **English summary.** A Streamlit nutrition planner for Turkish cuisine. It computes BMR (Mifflin-St Jeor), TDEE and macro targets, then solves a **mixed-integer linear program (SciPy `milp`)** over a 107-item food database to build each meal as close to its targets as possible (typically within 1–5%). **Gemini 3.8 Flash** returns the daily menu as schema-validated JSON and powers a chat assistant that knows the user's remaining macros. If no API key is set or the request fails, the app falls back to the optimizer's menu and a rule-based assistant, so it never breaks.
 
 ## Öne çıkanlar
 
@@ -33,7 +33,7 @@ Görsel Programlama dersi proje ödevi.
 | Hesaplama | Pandas, NumPy (Mifflin-St Jeor, TDEE, makro dağılımı, 12 haftalık projeksiyon) |
 | Optimizasyon | SciPy `milp` (karışık tamsayılı doğrusal programlama, HiGHS çözücü) |
 | Görselleştirme | Plotly (makro donut grafiği, kilo projeksiyonu) |
-| Yapay zekâ | `google-genai` SDK, `gemini-2.5-flash` (JSON yapılandırılmış çıktı) |
+| Yapay zekâ | `google-genai` SDK, `gemini-3.8-flash` (JSON yapılandırılmış çıktı; model kaldırılırsa anahtarın erişebildiği en yeni Flash modeli otomatik seçilir) |
 
 ## Hızlı başlangıç (Windows)
 
