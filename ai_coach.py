@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 import re
+import time
 
 from pydantic import BaseModel, Field
 
@@ -23,9 +24,14 @@ from calculator import Makrolar
 import optimizer
 
 MODEL = "gemini-3.8-flash"
-# Model adı ileride kaldırılırsa (404 / NOT_FOUND) sıradaki adlar denenir; hiçbiri
-# çalışmazsa anahtarın erişebildiği modeller listelenip en yeni Flash modeli seçilir.
-YEDEK_MODELLER = ["gemini-3.6-flash", "gemini-flash-latest", "gemini-2.5-flash"]
+# Model kaldırılmışsa (404) ya da o an yoğunsa (503, zaman aşımı) sıradaki adlar denenir;
+# hiçbiri çalışmazsa anahtarın erişebildiği modeller listelenip en yeni Flash modeli seçilir.
+YEDEK_MODELLER = ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-flash-latest", "gemini-2.5-flash"]
+
+# Tek isteğin en uzun bekleme süresi (ms) ve bir cevap için toplam süre (sn).
+# Kütüphane varsayılan olarak süre sınırı koymaz; sunucu yoğunken arayüz sonsuza kadar bekler.
+ISTEK_ZAMAN_ASIMI_MS = 45_000
+TOPLAM_SURE_SN = 100
 
 # Anahtar başına bulunan çalışan model (her istekte yeniden denememek için).
 _CALISAN_MODEL: dict[str, str] = {}
@@ -74,7 +80,18 @@ def api_anahtari_bul(arayuzden: str | None) -> str | None:
 def _istemci(api_key: str):
     # İçe aktarma burada: paket kurulu değilse bile uygulamanın geri kalanı çalışsın.
     from google import genai
-    return genai.Client(api_key=api_key)
+    from google.genai import types
+    return genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=ISTEK_ZAMAN_ASIMI_MS))
+
+
+def _model_ayari(ad: str, config):
+    """Gemini 3 modellerinde düşünme düzeyini düşürür: menü ve sohbet için derin akıl
+    yürütme gerekmez, cevap birkaç kat hızlanır. Eski modeller bu ayarı tanımadığı
+    için onlarda yapılandırma olduğu gibi kalır."""
+    if not ad.startswith("gemini-3") or config is None:
+        return config
+    from google.genai import types
+    return config.model_copy(update={"thinking_config": types.ThinkingConfig(thinking_level="LOW")})
 
 
 def _icerik_uret(api_key: str, contents, config, model: str = MODEL):
@@ -87,6 +104,7 @@ def _icerik_uret(api_key: str, contents, config, model: str = MODEL):
     anahtar_izi = hashlib.sha256(api_key.encode()).hexdigest()
     son_hata = None
     denenen: set[str] = set()
+    bitis = time.monotonic() + TOPLAM_SURE_SN
     with _istemci(api_key) as istemci:
         sira = [_CALISAN_MODEL.get(anahtar_izi), model] + YEDEK_MODELLER
         listelendi = False
@@ -94,14 +112,17 @@ def _icerik_uret(api_key: str, contents, config, model: str = MODEL):
             for ad in sira:
                 if not ad or ad in denenen:
                     continue
+                if son_hata is not None and time.monotonic() > bitis:
+                    raise son_hata        # toplam süre doldu: arayüzü daha fazla bekletme
                 denenen.add(ad)
                 try:
-                    yanit = istemci.models.generate_content(model=ad, contents=contents, config=config)
+                    yanit = istemci.models.generate_content(
+                        model=ad, contents=contents, config=_model_ayari(ad, config))
                     _CALISAN_MODEL[anahtar_izi] = ad
                     return yanit
                 except Exception as e:
-                    if _model_yok_mu(e):
-                        son_hata = e      # model kaldırılmış ya da bu anahtara kapalı: sıradakini dene
+                    if _gecilebilir_mi(e):
+                        son_hata = e      # model yok, yoğun ya da zaman aşımı: sıradakini dene
                         continue
                     raise                 # anahtar, kota vb. hatalar doğrudan bildirilir
             if listelendi:
@@ -112,9 +133,12 @@ def _icerik_uret(api_key: str, contents, config, model: str = MODEL):
     raise son_hata
 
 
-def _model_yok_mu(hata: Exception) -> bool:
-    metin = str(hata)
-    return "NOT_FOUND" in metin or "404" in metin or "is not found" in metin
+def _gecilebilir_mi(hata: Exception) -> bool:
+    """Başka bir modelle denemeye değer hata mı? (model yok, sunucu yoğun, zaman aşımı)"""
+    metin = f"{type(hata).__name__}: {hata}"
+    isaretler = ("NOT_FOUND", "404", "is not found", "503", "UNAVAILABLE", "500", "INTERNAL",
+                 "504", "DEADLINE_EXCEEDED", "Timeout", "timed out", "429", "RESOURCE_EXHAUSTED")
+    return any(i in metin for i in isaretler)
 
 
 def _flash_modelleri(istemci) -> list[str]:
@@ -160,6 +184,10 @@ def _hata_metni(hata: Exception) -> str:
         return "Gemini kotası doldu; bir dakika sonra tekrar dene"
     if "PERMISSION_DENIED" in metin or "403" in metin:
         return "Bu anahtarın Gemini API izni yok (403)"
+    if "503" in metin or "UNAVAILABLE" in metin:
+        return "Gemini modelleri şu an çok yoğun (503); birkaç dakika sonra tekrar dene"
+    if "Timeout" in metin or "timed out" in metin or "DEADLINE_EXCEEDED" in metin:
+        return "Gemini zamanında cevap vermedi (zaman aşımı); biraz sonra tekrar dene"
     return metin[:300]
 
 

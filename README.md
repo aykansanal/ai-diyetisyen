@@ -33,7 +33,7 @@ Görsel Programlama dersi proje ödevi.
 | Hesaplama | Pandas, NumPy (Mifflin-St Jeor, TDEE, makro dağılımı, 12 haftalık projeksiyon) |
 | Optimizasyon | SciPy `milp` (karışık tamsayılı doğrusal programlama, HiGHS çözücü) |
 | Görselleştirme | Plotly (makro donut grafiği, kilo projeksiyonu) |
-| Yapay zekâ | `google-genai` SDK, `gemini-3.8-flash` (JSON yapılandırılmış çıktı; model kaldırılırsa anahtarın erişebildiği en yeni Flash modeli otomatik seçilir) |
+| Yapay zekâ | `google-genai` SDK, `gemini-3.8-flash` (JSON yapılandırılmış çıktı; model kaldırılmışsa ya da o an yoğunsa sıradaki Flash modeline geçilir, istekler zaman aşımıyla sınırlıdır) |
 
 ## Hızlı başlangıç (Windows)
 
